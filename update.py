@@ -42,7 +42,7 @@ for dt,title,link,key in sorted(events,reverse=True):
         svg=f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="46" viewBox="0 0 {w} 46"><rect width="100%" height="100%" fill="#faf8f1"/><text x="{x}" y="{y}" font-family="Georgia,serif" font-size="{13 if mobile else 16}" fill="#59646b">{date}</text><text x="{offset}" y="{y}" font-family="Source Han Serif CN,Songti SC,Noto Serif SC,SimSun,serif" font-size="{size}" fill="#395c78">{html.escape(short)}</text></svg>'
         (base/path).write_text(svg,encoding='utf8')
         if mobile:small=path
-    rows.append(f'<a href="{link}"><picture><source media="(max-width: 600px)" srcset="{small}"><img align="top" width="100%" src="{path}" alt="{alt}"></picture></a>')
+    rows.append(f'<a href="{link}"><picture><source media="(max-width: 900px)" srcset="{small}"><img align="top" width="100%" src="{path}" alt="{alt}"></picture></a>')
     if len(rows)==3:break
 if len(rows)!=3:raise RuntimeError('Insufficient public history')
 (base/'README.md').write_text((base/'template.txt').read_text(encoding='utf8').replace('{{notes}}',''.join(rows)),encoding='utf8')
