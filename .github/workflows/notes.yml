@@ -1,8 +1,14 @@
-name: 更新近况
+name: 更新主页
 on:
+  push:
+    branches: [main]
+    paths: ['主页.json', 'portrait.png', 'render.py', 'news.json']
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
+concurrency:
+  group: profile-main
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -10,13 +16,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 update.py
+        with:
+          ref: main
+      - name: 刷新近况
+        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: |
-          git add README.md assets/note*.svg
+        run: python3 update.py || python3 update.py
+      - name: 根据中文配置排版
+        run: python3 render.py
+      - name: 仅提交发生变化的文件
+        run: |
+          git add -A -- README.md assets news.json
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m '更新近况'
+          git commit -m '根据配置更新主页'
           git push
